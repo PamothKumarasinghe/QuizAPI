@@ -3,11 +3,11 @@ using QuizApp.Models;
 
 namespace QuizApp.Data;
 
-public class QuizRepositary : IQuizRepository
+public class QuizRepository : IQuizRepository
 {
     private readonly QuizDbContext _db;
 
-    public QuizRepositary(QuizDbContext db)
+    public QuizRepository(QuizDbContext db)
     {
         _db = db;
     }

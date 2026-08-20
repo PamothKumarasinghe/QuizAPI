@@ -1,17 +1,32 @@
-// File cleared
 using Microsoft.EntityFrameworkCore;
 using QuizApp.Data;
 using QuizApp.Models;
 using QuizApp.Services;
 using QuizApp.Endpoints;
+using QuizApp.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// CORS policy
+var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+var corsOrigins = builder.Configuration.GetSection("CorsOrigins").Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins, policy =>
+    {   
+        policy.WithOrigins(corsOrigins)
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 // Configure the database
-builder.Services.AddDbContext<QuizDbContext>(options => options.UseSqlite("Data Source=quiz.db"));
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=quiz.db";
+builder.Services.AddDbContext<QuizDbContext>(options => options.UseSqlite(connectionString));
 
 // register for patterns
-builder.Services.AddScoped<IQuizRepository, QuizRepositary>();
+builder.Services.AddScoped<IQuizRepository, QuizRepository>();
 builder.Services.AddScoped<IQuizService, QuizService>();
 
 builder.Services.AddEndpointsApiExplorer();
@@ -19,26 +34,20 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
-
-// 3. Database Seeding (unchanged)
-using (var scope = app.Services.CreateScope())
+// Environment-specific configuration
+if (app.Environment.IsDevelopment())
 {
-    var db = scope.ServiceProvider.GetRequiredService<QuizDbContext>();
-    db.Database.EnsureCreated();
-    if (!db.Questions.Any())
-    {
-        db.Questions.AddRange(
-            new Question { Text = "What is 2 + 2?", OptionA = "3", OptionB = "4", OptionC = "5", OptionD = "6", CorrectOption = "B", Category = "Math", Difficulty = "Easy" },
-            new Question { Text = "What is the capital of France?", OptionA = "Berlin", OptionB = "Madrid", OptionC = "Paris", OptionD = "Rome", CorrectOption = "C", Category = "Geography", Difficulty = "Easy" }
-        );
-        db.SaveChanges();
-    }
+    app.UseSwagger();
+    app.UseSwaggerUI();
+    
+    // use CORS
+    app.UseCors(MyAllowSpecificOrigins);
 }
+
+// Database Seeding
+app.SeedDatabase();
 
 // API Endpoints
 app.MapQuizEndpoints();
-
 
 app.Run();

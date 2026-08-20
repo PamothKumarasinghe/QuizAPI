@@ -1,0 +1,90 @@
+# ===========================
+#  .NET / ASP.NET Core
+# ===========================
+
+# Build outputs
+bin/
+obj/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Publish output
+publish/
+**/publish/
+
+# ===========================
+#  Entity Framework Core
+# ===========================
+
+# SQLite database file (generated at runtime)
+*.db
+*.db-shm
+*.db-wal
+
+# ===========================
+#  User / Local settings
+# ===========================
+
+# Per-user secrets (dotnet user-secrets)
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+**/secrets.json
+appsettings.Development.json
+# ===========================
+#  IDEs & Editors
+# ===========================
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# ===========================
+#  OS-generated files
+# ===========================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+
+# ===========================
+#  Logs & temp files
+# ===========================
+
+*.log
+*.tmp
+*.temp
+
+# frontend
+quiz-frontend/
